@@ -163,6 +163,15 @@ node scripts/pw-auth.mjs pair 'http://127.0.0.1:5273/?server=http://127.0.0.1:87
 動作します。ほかのいくつかの機能は Even Hub シミュレータでのみ確認しています。
 機能ごとの検証状況と既知の制限: [docs/status.ja.md](docs/status.ja.md)。
 
+## 経緯
+
+開発は 2026 年 10 月 10 日に even-window という名前で非公開のまま始まりました。
+2026 年 11 月 23 日より前に存在したものは、同日の初回公開コミット（`52cb665`）に
+すべて含まれています。それ以降の変更は、
+[Even Realities の Heads Up Hackathon](https://dorahacks.io/hackathon/even-realities/detail)の
+ビルド期間（2026 年 11 月 23〜29 日）のものを含め、その後に 1 コミットずつ記録されています。
+2026 年 11 月 29 日に PinholeWindow へ改名しました。
+
 ## コントリビュート
 
 [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。引用している第三者プロジェクトと

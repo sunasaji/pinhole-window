@@ -163,6 +163,15 @@ A proof of concept. Mirroring, gestures, window switching and voice input work o
 real G2; several other features are verified only in the Even Hub simulator.
 Per-feature verification and known limitations: [docs/status.md](docs/status.md).
 
+## History
+
+Development began privately on Oct 10, 2026, under the name even-window. Everything
+that existed before Nov 23, 2026 is in the initial public release commit of that day
+(`52cb665`); later changes, including the build week (Nov 23–29, 2026) of the
+[Even Realities Heads Up Hackathon](https://dorahacks.io/hackathon/even-realities/detail),
+are recorded commit by commit after it. The project was renamed to PinholeWindow on
+Nov 29, 2026.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Third-party citations and trademarks:
