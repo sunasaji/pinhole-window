@@ -28,7 +28,7 @@ import { execFileSync } from 'node:child_process'
 // src/server/auth.ts, src/client/authClient.ts and src/shared/sessionBinding.ts byte for
 // byte (docs/security.md). Accepts Ed25519 (OKP, only `x`) and ECDSA P-256 (EC, `x`+`y`).
 import { createHash, createPrivateKey, generateKeyPairSync, randomBytes, sign } from 'node:crypto'
-import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
@@ -580,7 +580,15 @@ switch (cmd) {
     // becomes invalid, and paired devices re-establish with their own key on the next 401.
     // The server needs no restart; it re-reads this file when it changes (src/server/auth.ts).
     mkdirSync(DIR, { recursive: true, mode: 0o700 })
-    writeFileSync(SECRET, randomBytes(32).toString('base64url'), { encoding: 'utf8', mode: 0o600 })
+    // Write-and-rename, not an in-place overwrite. The server caches the secret behind a stat
+    // (ino + mtimeNs + size), and the new secret is always the same 43-byte length over the same
+    // path, so an in-place overwrite leaves the inode and size unchanged and only mtime can tell
+    // the two apart — which a filesystem is not guaranteed to resolve finely enough when the
+    // rotation lands in the same tick as the last read. Renaming into place changes the inode, so
+    // the next request reliably re-reads (src/server/auth.ts). Atomic anyway: no torn secret.
+    const tmp = `${SECRET}.tmp`
+    writeFileSync(tmp, randomBytes(32).toString('base64url'), { encoding: 'utf8', mode: 0o600 })
+    renameSync(tmp, SECRET)
     const n = readReg().clients.length
     console.log(`rotated ${SECRET}`)
     console.log('every live session is now invalid; devices re-establish on their next request.')

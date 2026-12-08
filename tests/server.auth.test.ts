@@ -240,8 +240,17 @@ describe('rotating server-secret takes effect without a restart', () => {
   it('invalidates a live token when the file is replaced', () => {
     const { token } = enrolAndSession(makeEd25519Key())
     expect(authClientId(fakeReq({ bearer: token }))).not.toBeNull()
-    // What `pw-auth rotate` does: 32 fresh bytes over the same path.
-    writeFileSync(join(stateDir(), 'server-secret'), randomBytes(32).toString('base64url'), 'utf8')
+    // What `pw-auth rotate` does: 32 fresh bytes written to a temp file and renamed into place.
+    // Not an in-place overwrite: the secret is always 43 bytes over the same path, so an
+    // overwrite changes neither the inode nor the size, leaving only mtime to distinguish it —
+    // and two writes in the same tick share an mtime, so the stat-gated cache can miss the
+    // rotation (this test flaked on exactly that). The rename changes the inode, so the cache
+    // re-reads on the next request regardless of mtime granularity — the same property the
+    // registry's own rename-into-place test below relies on.
+    const secret = join(stateDir(), 'server-secret')
+    const tmp = `${secret}.tmp`
+    writeFileSync(tmp, randomBytes(32).toString('base64url'), 'utf8')
+    renameSync(tmp, secret)
     expect(authClientId(fakeReq({ bearer: token }))).toBeNull()
   })
 
